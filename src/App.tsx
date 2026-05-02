@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import {useCallback, useState} from 'react'
 import './App.css'
 import Task from "./components/Task.tsx";
 
@@ -7,20 +7,18 @@ function App() {
 
     console.log(`App rendered`)
 
-    const deleteTask = (index: number) => {
-        const newTasks = [...tasks];
-        newTasks.splice(index, 1);
-        setTasks(newTasks);
-    }
+    const deleteTask = useCallback((i: number) => setTasks(prevState => prevState.filter((_, index) => index !== i)), [])
 
-    const editTask = (index: number, text: string) => {
-        const newTasks = [...tasks];
-        newTasks[index] = text;
-        setTasks(newTasks);
-    }
+    const editTask = useCallback((index: number, text: string) => {
+        setTasks(prevState => {
+            const newTasks = [...prevState];
+            newTasks[index] = text;
+            return newTasks;
+        });
+    }, []);
 
     const addTask = () => {
-        setTasks([...tasks, 'New task']);
+        setTasks(prevState => [...prevState, 'New task']);
     }
 
     return (
