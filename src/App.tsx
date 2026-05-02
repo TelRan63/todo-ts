@@ -1,32 +1,47 @@
-import {useCallback, useState} from 'react'
+import {useCallback, useRef, useState} from 'react'
 import './App.css'
 import Task from "./components/Task.tsx";
 
-function App() {
-    const [tasks, setTasks] = useState<string[]>([]);
+interface TaskType {
+    id: number;
+    text: string;
+}
+
+const App = () => {
+    const [tasks, setTasks] = useState<TaskType[]>([]);
+    const nextId = useRef(1);
 
     console.log(`App rendered`)
 
-    const deleteTask = useCallback((i: number) => setTasks(prevState => prevState.filter((_, index) => index !== i)), [])
+    const deleteTask = useCallback((id: number) => {
+        setTasks(prevState => prevState.filter(task => task.id !== id));
+    }, []);
 
-    const editTask = useCallback((index: number, text: string) => {
-        setTasks(prevState => {
-            const newTasks = [...prevState];
-            newTasks[index] = text;
-            return newTasks;
-        });
+    const editTask = useCallback((id: number, text: string) => {
+        setTasks(prevState => prevState.map(task =>
+            task.id === id ? { ...task, text } : task
+        ));
     }, []);
 
     const addTask = () => {
-        setTasks(prevState => [...prevState, 'New task']);
+        setTasks(prevState => [...prevState, { id: nextId.current++, text: 'New task' }]);
     }
 
     return (
         <div className={'field'}>
-            <button className={'btn new'} onClick={addTask}>Add task</button>
-            {tasks.map((t, i) => <Task key={i + 1} index={i} edit={editTask} remove={deleteTask}>{t}</Task>)}
+            <button onClick={addTask} className={'btn new'}>Add task</button>
+            {tasks.map((t) => (
+                <Task
+                    key={t.id}
+                    id={t.id}
+                    remove={deleteTask}
+                    edit={editTask}
+                >
+                    {t.text}
+                </Task>
+            ))}
         </div>
     )
 }
 
-export default App
+export default App;
